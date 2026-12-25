@@ -1,909 +1,103 @@
+Certo, montei aqui o código completo com Local Storage. Ele já vem com campos para você ajustar cargas, adicionar ou remover exercícios e salva tudo automaticamente no seu navegador.
+Para aplicar, é só abrir o arquivo index.html no GitHub, clicar no ícone de lápis (Editar), apagar todo o código antigo, colar este novo e depois rolar até o fim da página para confirmar no botão verde de commit.
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050505" />
-  <title>OPERATION INTRUDER N313 — FOXHOUND</title>
-  <style>
-    :root {
-      --bg: #050505;
-      --surface: #111312;
-      --surface-2: #181b19;
-      --orange: #f47c12;
-      --orange-dark: #c96209;
-      --green-done: #183b32;
-      --green-border: #2c6b58;
-      --green-text: #45b38d;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --border: #262b28;
-      --radius: 16px;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Treino - Local Storage</title>
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      min-height: 100dvh;
-    }
-
-    .app {
-      max-width: 480px;
-      margin: 0 auto;
-      padding: 16px 14px 160px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .fox-badge {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      width: 58px;
-      flex-shrink: 0;
-    }
-
-    .fox-badge svg {
-      width: 46px;
-      height: 46px;
-    }
-
-    .fox-label {
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #ffffff;
-      text-transform: uppercase;
-      line-height: 1;
-    }
-
-    .meta-kicker {
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      text-transform: uppercase;
-      font-weight: 700;
-    }
-
-    .meta-date {
-      font-size: 18px;
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    .status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--green-border);
-      background: rgba(24, 59, 50, 0.45);
-      color: var(--green-text);
-      white-space: nowrap;
-    }
-
-    .days-row {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .day-card {
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius);
-      padding: 10px 8px;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-height: 92px;
-    }
-
-    .day-card.done {
-      background: var(--green-done);
-      border-color: var(--green-border);
-    }
-
-    .day-card.selected {
-      border-color: #ffffff;
-      box-shadow: 0 0 0 1px #ffffff inset;
-    }
-
-    .day-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-weight: 900;
-      font-size: 14px;
-      color: var(--orange);
-    }
-
-    .day-card.done .day-top {
-      color: var(--green-text);
-    }
-
-    .day-sub {
-      font-size: 10px;
-      line-height: 1.25;
-      color: var(--muted);
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--surface);
-      padding: 5px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-weight: 800;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      padding: 10px 8px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--orange);
-      color: #050505;
-    }
-
-    .day-heading {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-
-    .day-heading .dow {
-      font-size: 28px;
-      font-weight: 950;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-    }
-
-    .day-heading .focus {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--green-text);
-    }
-
-    .cta-btn {
-      position: relative;
-      width: 100%;
-      background: var(--orange);
-      color: #050505;
-      border: 0;
-      border-radius: var(--radius);
-      padding: 18px 18px;
-      font-size: 18px;
-      font-weight: 950;
-      letter-spacing: 0.04em;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      cursor: pointer;
-      overflow: hidden;
-      margin-bottom: 14px;
-    }
-
-    .cta-btn::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      right: 0;
-      width: 34px;
-      height: 18px;
-      background: #050505;
-      clip-path: polygon(0 0, 100% 0, 100% 100%, 18px 100%);
-      opacity: 0.85;
-    }
-
-    .cta-btn.secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      padding: 13px 14px;
-    }
-
-    .cta-btn.secondary::after { display: none; }
-
-    .summary-box, .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .card.complete {
-      border-color: var(--green-border);
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #0c0e0d;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 8px;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--green-text);
-      transition: width 300ms ease;
-    }
-
-    .ex-title {
-      font-size: 16px;
-      font-weight: 850;
-      margin: 0 0 4px;
-    }
-
-    .ex-meta {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .set-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 0;
-      border-top: 1px solid rgba(255,255,255,0.06);
-    }
-
-    .set-label {
-      font-size: 19px;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .set-row.done .set-label {
-      text-decoration: line-through;
-      color: var(--green-text);
-      opacity: 0.78;
-    }
-
-    .check-btn {
-      width: 48px;
-      height: 48px;
-      border-radius: 999px;
-      border: 2px solid var(--orange);
-      background: transparent;
-      color: var(--orange);
-      font-size: 22px;
-      font-weight: 900;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .set-row.done .check-btn {
-      background: var(--green-text);
-      border-color: var(--green-text);
-      color: #050505;
-    }
-
-    .chip-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 8px 0 12px;
-    }
-
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      border-radius: 12px;
-      padding: 9px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--orange);
-      color: #050505;
-      border-color: var(--orange);
-    }
-
-    textarea, input {
-      width: 100%;
-      background: #090a0a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-family: inherit;
-    }
-
-    .timer-dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 12px;
-      display: flex;
-      justify-content: center;
-      padding: 0 14px;
-      pointer-events: none;
-      z-index: 40;
-    }
-
-    .timer-dock-inner {
-      width: 100%;
-      max-width: 452px;
-      display: flex;
-      align-items: flex-end;
-      gap: 12px;
-    }
-
-    .timer-panel {
-      flex: 1;
-      background: var(--orange);
-      color: #050505;
-      border: 0;
-      border-radius: 18px;
-      padding: 12px 16px;
-      pointer-events: auto;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      min-height: 60px;
-      transition: min-height 180ms ease;
-    }
-
-    .timer-panel.expanded {
-      flex-direction: column;
-      justify-content: center;
-      min-height: 24dvh;
-      height: 24dvh;
-      padding: 14px 18px;
-    }
-
-    .timer-title {
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.24em;
-      text-transform: uppercase;
-    }
-
-    .timer-digits {
-      font-size: 28px;
-      font-weight: 950;
-      font-variant-numeric: tabular-nums;
-      line-height: 1;
-    }
-
-    .timer-panel.expanded .timer-digits {
-      font-size: clamp(3.25rem, 16vw, 5.25rem);
-    }
-
-    .timer-hint {
-      font-size: 12px;
-      font-weight: 800;
-      opacity: 0.85;
-    }
-
-    .power-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 999px;
-      border: 1.5px solid var(--muted);
-      background: transparent;
-      color: var(--text);
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      pointer-events: auto;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-    }
-
-    .muted { color: var(--muted); font-size: 13px; }
-    .history-item { padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.06); }
-    .history-item:first-child { border-top: 0; }
-  </style>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background: #f4f4f9; }
+        .container { max-width: 600px; margin: auto; }
+        .day-card { background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { margin-top: 0; color: #333; }
+        .exercise { background: #f9f9f9; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; display: flex; flex-direction: column; gap: 8px; }
+        .exercise-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+        .inputs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+        input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { padding: 8px 12px; border: none; border-radius: 4px; cursor: pointer; color: #fff; font-weight: bold; }
+        .add-btn { background-color: #28a745; width: 100%; margin-top: 10px; }
+        .del-btn { background-color: #dc3545; padding: 5px 10px; font-size: 12px; }
+    </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <div class="fox-badge" aria-hidden="true">
-          <svg viewBox="0 0 64 64" fill="none">
-            <path d="M12 18L22 30L16 44L32 56L48 44L42 30L52 18L39 24L32 12L25 24L12 18Z" fill="#f47c12" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M21 36L47 46" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="26" cy="34" r="2.2" fill="#050505"/>
-            <circle cx="38" cy="34" r="2.2" fill="#050505"/>
-          </svg>
-          <span class="fox-label">FOX HOUND</span>
-        </div>
-        <div>
-          <div class="meta-kicker">OPERATION INTRUDE N313</div>
-          <div class="meta-date" id="dateLabel">Sexta-feira, 25 de dezembro</div>
-        </div>
-      </div>
-      <div class="status-pill">OFFLINE · LOCAL</div>
-    </header>
 
-    <section class="days-row" id="daysRow"></section>
+<div class="container">
+    <h1>Meu Plano de Treino</h1>
+    <div id="workouts-container"></div>
+</div>
 
-    <nav class="tabs">
-      <button class="tab-btn active" data-tab="treino">TREINO</button>
-      <button class="tab-btn" data-tab="plano">PLANO</button>
-      <button class="tab-btn" data-tab="historico">HISTÓRICO</button>
-    </nav>
-
-    <main id="viewContainer"></main>
-  </div>
-
-  <div class="timer-dock">
-    <div class="timer-dock-inner">
-      <button class="timer-panel" id="timerPanel" type="button" aria-label="Cronômetro de descanso">
-        <span class="timer-title">DESCANSO</span>
-        <span class="timer-digits" id="timerDigits">00:00</span>
-        <span class="timer-hint" id="timerHint">toque p/ iniciar</span>
-      </button>
-      <button class="power-btn" id="emergencyOffBtn" type="button" title="Desligar/zerar cronômetro" aria-label="Desligar cronômetro">⏻</button>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEY = "foxhound_intrude_n313_v1";
-
-    const DEFAULT_PLAN = [
-      {
-        id: "seg", short: "SEG", name: "SEGUNDA", focus: "Costas + Bíceps",
-        exercises: [
-          { name: "Puxada Alta", sets: 3, reps: 9, load: 70, rest: 120 },
-          { name: "Remada Curvada com Barra", sets: 3, reps: 8, load: 70, rest: 120 },
-          { name: "Remada Baixa", sets: 3, reps: 9, load: 77, rest: 120 },
-          { name: "Pulldown", sets: 3, reps: 9, load: 25, rest: 90 },
-          { name: "Rosca Martelo", sets: 3, reps: 9, load: 18, rest: 60 }
+<script>
+    const STORAGE_KEY = 'minha_rotina_treino_v1';
+    
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+        "Segunda-feira": [
+            { id: 'ex1', name: "Supino Reto", sets: "4", reps: "10", weight: "60" }
+        ],
+        "Terça-feira": [
+            { id: 'ex2', name: "Agachamento Livre", sets: "4", reps: "8", weight: "80" }
         ]
-      },
-      {
-        id: "ter", short: "TER", name: "TERÇA", focus: "Peito + Tríceps + Lateral",
-        exercises: [
-          { name: "Supino Reto na Máquina", sets: 3, reps: 8, load: 63, rest: 120 },
-          { name: "Supino Inclinado na Máquina", sets: 3, reps: 9, load: 57, rest: 120 },
-          { name: "Crucifixo na Máquina", sets: 3, reps: 10, load: 100, rest: 90 },
-          { name: "Crossover Polia Baixa para Cima", sets: 3, reps: 12, load: 12, rest: 60 },
-          { name: "Tríceps Francês", sets: 3, reps: 10, load: 22.7, rest: 60 },
-          { name: "Elevação Lateral", sets: 3, reps: 12, load: 14, rest: 60 }
-        ]
-      },
-      {
-        id: "qua", short: "QUA", name: "QUARTA", focus: "Posterior",
-        exercises: [
-          { name: "Stiff", sets: 3, reps: 8, load: 80, rest: 150 },
-          { name: "Leg Press Horizontal", sets: 3, reps: 11, load: 140, rest: 120 },
-          { name: "Cadeira Flexora", sets: 3, reps: 10, load: 77, rest: 90 },
-          { name: "Hip Thrust / Elevação Pélvica", sets: 3, reps: 9, load: 50, rest: 90, optional: true },
-          { name: "Panturrilha no Leg Horizontal", sets: 3, reps: 12, load: 140, rest: 60 }
-        ]
-      },
-      {
-        id: "sex", short: "SEX", name: "SEXTA", focus: "Ombros + Braços",
-        exercises: [
-          { name: "Elevação Lateral", sets: 3, reps: 11, load: 14, rest: 60 },
-          { name: "Desenvolvimento na Máquina", sets: 3, reps: 9, load: 50, rest: 90 },
-          { name: "Crucifixo Inverso", sets: 3, reps: 10, load: 66, rest: 90 },
-          { name: "Rosca Alternada com Supinação", sets: 3, reps: 8, load: 18, rest: 60 },
-          { name: "Rosca Martelo", sets: 3, reps: 8, load: 18, rest: 60 },
-          { name: "Tríceps Testa", sets: 3, reps: 11, load: 24.9, rest: 60 },
-          { name: "Tríceps Corda", sets: 3, reps: 10, load: 31.8, rest: 60 }
-        ]
-      },
-      {
-        id: "sab", short: "SÁB", name: "SÁBADO", focus: "Quadríceps",
-        exercises: [
-          { name: "Agachamento Livre", sets: 3, reps: 8, load: 100, rest: 180 },
-          { name: "Leg Press 45°", sets: 3, reps: 9, load: 200, rest: 150 },
-          { name: "Cadeira Extensora", sets: 3, reps: 10, load: 77, rest: 90 },
-          { name: "Panturrilha Sentado", sets: 3, reps: 12, load: 140, rest: 60 }
-        ]
-      }
-    ];
+    };
 
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return {
-        plan: DEFAULT_PLAN,
-        selectedDayId: "sex",
-        activeTab: "treino",
-        completedWeek: { seg: true, ter: true },
-        session: null,
-        history: [],
-        timer: { running: false, startedAt: null, elapsedMs: 0, expanded: false }
-      };
-    }
-
-    let state = loadState();
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-    }
-
-    function getDay(id) {
-      return state.plan.find(d => d.id === id) || state.plan[0];
-    }
-
-    function startSession(dayId) {
-      const day = getDay(dayId);
-      state.session = {
-        dayId: day.id,
-        date: new Date().toISOString().slice(0, 10),
-        readOnly: Boolean(state.completedWeek[day.id]),
-        exercises: day.exercises.map(ex => ({
-          name: ex.name,
-          optional: Boolean(ex.optional),
-          sets: Array.from({ length: ex.sets }, () => ({
-            reps: ex.reps,
-            load: ex.load,
-            done: false
-          }))
-        })),
-        closing: { feeling: "", strength: "", arrival: "", note: "" }
-      };
-      saveState();
-      render();
-    }
-
-    function getMandatoryCounts(session) {
-      let total = 0, done = 0;
-      session.exercises.forEach(ex => {
-        if (ex.optional) return;
-        ex.sets.forEach(s => {
-          total++;
-          if (s.done) done++;
-        });
-      });
-      return { total, done };
-    }
-
-    function setTimerRunning(running, expand) {
-      const now = Date.now();
-      if (running) {
-        state.timer = { running: true, startedAt: now, elapsedMs: 0, expanded: Boolean(expand) };
-      } else {
-        state.timer = { running: false, startedAt: null, elapsedMs: 0, expanded: false };
-      }
-      saveState();
-      renderTimer();
-    }
-
-    function toggleSet(exIdx, setIdx) {
-      if (!state.session || state.session.readOnly) return;
-      const s = state.session.exercises[exIdx].sets[setIdx];
-      const wasDone = s.done;
-      s.done = !wasDone;
-
-      if (!wasDone) {
-        const { total, done } = getMandatoryCounts(state.session);
-        if (total > 0 && done >= total) {
-          state.completedWeek[state.session.dayId] = true;
-          setTimerRunning(false, false);
-        } else {
-          setTimerRunning(true, true);
-        }
-      }
-      saveState();
-      render();
-    }
-
-    function editSetInline(exIdx, setIdx) {
-      if (!state.session || state.session.readOnly) return;
-      const s = state.session.exercises[exIdx].sets[setIdx];
-      const nextReps = prompt("Repetições:", s.reps);
-      if (nextReps === null) return;
-      const nextLoad = prompt("Carga (kg):", s.load);
-      if (nextLoad === null) return;
-      s.reps = Number(nextReps) || s.reps;
-      s.load = Number(nextLoad) || s.load;
-      saveState();
-      render();
-    }
-
-    function finishOrCloseSession() {
-      if (!state.session) return;
-      const anyDone = state.session.exercises.some(ex => ex.sets.some(s => s.done));
-      if (!state.session.readOnly && anyDone) {
-        const c = state.session.closing;
-        if (!c.feeling || !c.strength || !c.arrival) {
-          alert("Marque Como foi, E a força? e Chegou como? antes de concluir.");
-          return;
-        }
-        state.completedWeek[state.session.dayId] = true;
-        state.history.unshift({
-          dayId: state.session.dayId,
-          date: state.session.date,
-          closing: { ...c }
-        });
-      }
-      state.session = null;
-      setTimerRunning(false, false);
-      saveState();
-      render();
-    }
-
-    function renderDays() {
-      const row = document.getElementById("daysRow");
-      row.innerHTML = state.plan.map(day => {
-        const done = Boolean(state.completedWeek[day.id]);
-        const selected = state.selectedDayId === day.id;
-        return `
-          <button class="day-card ${done ? "done" : ""} ${selected ? "selected" : ""}" data-day="${day.id}" type="button">
-            <div class="day-top"><span>${day.short}</span><span>${done ? "✓" : ""}</span></div>
-            <div class="day-sub">${done ? "feito · " : ""}${day.focus}</div>
-          </button>
-        `;
-      }).join("");
-
-      row.querySelectorAll(".day-card").forEach(btn => {
-        btn.addEventListener("click", () => {
-          state.selectedDayId = btn.dataset.day;
-          if (state.session && state.session.dayId !== state.selectedDayId) {
-            state.session = null;
-          }
-          state.activeTab = "treino";
-          saveState();
-          render();
-        });
-      });
-    }
-
-    function renderTreino() {
-      const day = getDay(state.selectedDayId);
-      const done = Boolean(state.completedWeek[day.id]);
-      const container = document.getElementById("viewContainer");
-
-      if (!state.session || state.session.dayId !== day.id) {
-        container.innerHTML = `
-          <div class="day-heading">
-            <span class="dow">${day.name}</span>
-            <span class="focus">${day.focus}</span>
-          </div>
-          ${done ? `<div class="summary-box"><div class="muted">Dia concluído nesta semana. Toque abaixo para abrir em somente-leitura.</div></div>` : ""}
-          <button class="cta-btn" id="startDayBtn" type="button">
-            <span>${done ? "VER TREINO CONCLUÍDO" : "COMEÇAR O TREINO"}</span>
-          </button>
-        `;
-        document.getElementById("startDayBtn").addEventListener("click", () => startSession(day.id));
-        return;
-      }
-
-      const s = state.session;
-      const totalSets = s.exercises.reduce((acc, ex) => acc + ex.sets.length, 0);
-      const doneSets = s.exercises.reduce((acc, ex) => acc + ex.sets.filter(x => x.done).length, 0);
-      const pct = totalSets ? Math.round((doneSets / totalSets) * 100) : 0;
-
-      const cardsHtml = s.exercises.map((ex, ei) => {
-        const allExDone = ex.sets.every(x => x.done);
-        return `
-          <div class="card ${allExDone ? "complete" : ""}">
-            <div class="ex-title">${ex.name}${ex.optional ? " (opcional)" : ""}</div>
-            <div class="ex-meta">${ex.sets.filter(x => x.done).length}/${ex.sets.length} séries</div>
-            ${ex.sets.map((set, si) => `
-              <div class="set-row ${set.done ? "done" : ""}">
-                <span class="set-label" data-edit="${ei}:${si}">${set.reps} × ${set.load} kg</span>
-                <button class="check-btn" data-toggle="${ei}:${si}" type="button">✓</button>
-              </div>
-            `).join("")}
-          </div>
-        `;
-      }).join("");
-
-      const closingHtml = s.readOnly ? "" : `
-        <div class="card">
-          <div class="ex-title">Fechamento rápido</div>
-          <div class="muted">Como foi:</div>
-          <div class="chip-row" data-field="feeling">
-            ${["Foi bom", "Cansado, mas bem", "Destruído", "Tranquilo"].map(opt =>
-              `<button class="chip ${s.closing.feeling === opt ? "active" : ""}" data-val="${opt}" type="button">${opt}</button>`
-            ).join("")}
-          </div>
-          <div class="muted">E a força?</div>
-          <div class="chip-row" data-field="strength">
-            ${["No talo", "Normal", "Pesou"].map(opt =>
-              `<button class="chip ${s.closing.strength === opt ? "active" : ""}" data-val="${opt}" type="button">${opt}</button>`
-            ).join("")}
-          </div>
-          <div class="muted">Chegou como?</div>
-          <div class="chip-row" data-field="arrival">
-            ${["Recuperado", "Cansado do trabalho", "Mais ou menos"].map(opt =>
-              `<button class="chip ${s.closing.arrival === opt ? "active" : ""}" data-val="${opt}" type="button">${opt}</button>`
-            ).join("")}
-          </div>
-          <textarea id="noteInput" maxlength="500" rows="2" placeholder="Observação opcional (máquina, barra, pegada...)">${s.closing.note || ""}</textarea>
-        </div>
-      `;
-
-      container.innerHTML = `
-        <div class="day-heading">
-          <span class="dow">${day.name}</span>
-          <span class="focus">${day.focus}</span>
-        </div>
-        <div class="summary-box">
-          <strong>Progresso: ${doneSets}/${totalSets} séries (${pct}%)</strong>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-        </div>
-        ${cardsHtml}
-        ${closingHtml}
-        <button class="cta-btn ${s.readOnly ? "secondary" : ""}" id="finishBtn" type="button">
-          ${s.readOnly ? "FECHAR VISUALIZAÇÃO" : (doneSets > 0 ? "FINALIZAR TREINO" : "FECHAR TREINO")}
-        </button>
-      `;
-
-      container.querySelectorAll("[data-toggle]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const [ei, si] = btn.dataset.toggle.split(":").map(Number);
-          toggleSet(ei, si);
-        });
-      });
-
-      container.querySelectorAll("[data-edit]").forEach(el => {
-        el.addEventListener("click", () => {
-          const [ei, si] = el.dataset.edit.split(":").map(Number);
-          editSetInline(ei, si);
-        });
-      });
-
-      container.querySelectorAll(".chip-row").forEach(group => {
-        const field = group.dataset.field;
-        group.querySelectorAll(".chip").forEach(chip => {
-          chip.addEventListener("click", () => {
-            s.closing[field] = chip.dataset.val;
-            saveState();
-            render();
-          });
-        });
-      });
-
-      const noteEl = document.getElementById("noteInput");
-      if (noteEl) {
-        noteEl.addEventListener("input", e => {
-          s.closing.note = e.target.value;
-          saveState();
-        });
-      }
-
-      document.getElementById("finishBtn").addEventListener("click", finishOrCloseSession);
-    }
-
-    function renderPlano() {
-      const container = document.getElementById("viewContainer");
-      container.innerHTML = state.plan.map(day => `
-        <div class="card">
-          <div class="ex-title">${day.name} — <span style="color:var(--green-text)">${day.focus}</span></div>
-          ${day.exercises.map(ex => `
-            <div class="history-item">
-              <strong>${ex.name}</strong>
-              <div class="muted">${ex.sets} × ${ex.reps} · ${ex.load} kg · descanso ${ex.rest}s${ex.optional ? " · opcional" : ""}</div>
-            </div>
-          `).join("")}
-        </div>
-      `).join("");
-    }
-
-    function renderHistorico() {
-      const container = document.getElementById("viewContainer");
-      if (!state.history.length) {
-        container.innerHTML = `<div class="card"><div class="muted">Nenhuma sessão finalizada ainda neste aparelho.</div></div>`;
-        return;
-      }
-      container.innerHTML = `
-        <div class="card">
-          ${state.history.map(item => `
-            <div class="history-item">
-              <strong>${item.dayId.toUpperCase()} · ${item.date}</strong>
-              <div class="muted">${item.closing.feeling} · Força: ${item.closing.strength} · Chegada: ${item.closing.arrival}</div>
-              ${item.closing.note ? `<div style="margin-top:4px;font-size:13px">${item.closing.note}</div>` : ""}
-            </div>
-          `).join("")}
-        </div>
-      `;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
     function render() {
-      renderDays();
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tab === state.activeTab);
-      });
-      if (state.activeTab === "treino") renderTreino();
-      else if (state.activeTab === "plano") renderPlano();
-      else renderHistorico();
-      renderTimer();
+        const container = document.getElementById('workouts-container');
+        container.innerHTML = '';
+
+        for (const [day, exercises] of Object.entries(state)) {
+            const dayCard = document.createElement('div');
+            dayCard.className = 'day-card';
+            dayCard.innerHTML = `<h2>${day}</h2>`;
+
+            exercises.forEach((ex, idx) => {
+                const exDiv = document.createElement('div');
+                exDiv.className = 'exercise';
+                exDiv.innerHTML = `
+                    <div class="exercise-header">
+                        <span>${ex.name}</span>
+                        <button class="del-btn" onclick="removeExercise('${day}', ${idx})">Remover</button>
+                    </div>
+                    <div class="inputs">
+                        <input type="text" placeholder="Séries" value="${ex.sets}" onchange="updateEx('${day}', ${idx}, 'sets', this.value)">
+                        <input type="text" placeholder="Repetições" value="${ex.reps}" onchange="updateEx('${day}', ${idx}, 'reps', this.value)">
+                        <input type="text" placeholder="Carga (kg)" value="${ex.weight}" onchange="updateEx('${day}', ${idx}, 'weight', this.value)">
+                    </div>
+                `;
+                dayCard.appendChild(exDiv);
+            });
+
+            dayCard.innerHTML += `<button class="add-btn" onclick="addExercise('${day}')">+ Adicionar Exercício</button>`;
+            container.appendChild(dayCard);
+        }
     }
 
-    function formatMMSS(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
-      const ss = String(totalSec % 60).padStart(2, "0");
-      return `${mm}:${ss}`;
-    }
+    window.addExercise = function(day) {
+        const name = prompt("Nome do exercício:");
+        if (name) {
+            state[day].push({ id: Date.now().toString(), name, sets: '3', reps: '10', weight: '0' });
+            saveState();
+            render();
+        }
+    };
 
-    function renderTimer() {
-      const panel = document.getElementById("timerPanel");
-      const digits = document.getElementById("timerDigits");
-      const hint = document.getElementById("timerHint");
-      const t = state.timer;
-
-      let elapsed = t.elapsedMs || 0;
-      if (t.running && t.startedAt) {
-        elapsed = Date.now() - t.startedAt;
-      }
-      digits.textContent = formatMMSS(elapsed);
-      panel.classList.toggle("expanded", Boolean(t.running && t.expanded));
-      hint.textContent = t.running ? "toque p/ zerar" : "toque p/ iniciar";
-    }
-
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        state.activeTab = btn.dataset.tab;
+    window.removeExercise = function(day, index) {
+        state[day].splice(index, 1);
         saveState();
         render();
-      });
-    });
+    };
 
-    document.getElementById("timerPanel").addEventListener("click", () => {
-      if (!state.timer.running) {
-        setTimerRunning(true, true);
-      } else {
-        setTimerRunning(false, false);
-      }
-    });
+    window.updateEx = function(day, index, field, value) {
+        state[day][index][field] = value;
+        saveState();
+    };
 
-    document.getElementById("emergencyOffBtn").addEventListener("click", () => {
-      setTimerRunning(false, false);
-    });
-
-    setInterval(renderTimer, 250);
     render();
-  </script>
+</script>
+
 </body>
 </html>
+
